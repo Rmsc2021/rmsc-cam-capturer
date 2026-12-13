@@ -179,5 +179,21 @@
     "name": "China Peak Base",
     "source": "https://www.youtube.com/watch?v=4TEUOC7sCLM",
     "push": true
+  },
+  {
+    "id": "international-bridge",
+    "source": "https://v.angelcam.com/iframe?v=1nl8v4goy0"
+  },
+  {
+    "id": "whitefish-point",
+    "source": "https://api.wetmet.net/widgets/stream/frame.php?uid=040f3085e8b73aa13a4d4c98fdc7f0ac"
+  },
+  {
+    "id": "downtown-cadillac",
+    "source": "https://api.wetmet.net/widgets/stream/frame.php?uid=ab6fdd36f8fc8b32e001e26112e01ffb"
+  },
+  {
+    "id": "boulder-junction",
+    "source": "https://api.wetmet.net/widgets/stream/frame.php?uid=594f3595167d71723d64a49dfe1f47a5"
   }
 ]

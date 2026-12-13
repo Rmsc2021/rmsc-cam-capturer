@@ -171,7 +171,7 @@ class ExpandedWorkerTests(unittest.TestCase):
     def test_config_includes_originals_and_all_rockies_candidates(self):
         cameras = worker.load_cameras(Path(__file__).with_name('cameras.json'))
         ids = {cam['id'] for cam in cameras}
-        self.assertEqual(len(cameras), 34)
+        self.assertEqual(len(cameras), 38)
         self.assertTrue({'coldfear', 'cooke-city-1', 'cooke-city-2', 'krem2-silver-mountain',
                          'steamboat-champagne', 'big-sky-headwaters', 'schweitzer-rowdy-grouse',
                          'west-yellowstone', 'mccall-parking-lot', 'mountain-top-resort'}.issubset(ids))
@@ -232,7 +232,7 @@ class UploadTests(unittest.TestCase):
 class RegionalConfigTests(unittest.TestCase):
     def test_combined_list_preserves_rockies_and_adds_twelve(self):
         cams = worker.load_cameras(Path(__file__).with_name('cameras.json'))
-        self.assertEqual(len(cams), 34)
+        self.assertEqual(len(cams), 38)
         self.assertEqual(sum(bool(c.get('push')) for c in cams), 30)
         self.assertEqual(next(c['source'] for c in cams if c['id']=='mountain-top-resort'),
                          'https://www.youtube.com/watch?v=UjljNlk4JSo')
