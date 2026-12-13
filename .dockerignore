@@ -1,0 +1,6 @@
+.git
+.env*
+__pycache__
+*.jpg
+README.md
+test_worker.py
