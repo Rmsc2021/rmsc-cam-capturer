@@ -67,7 +67,7 @@ def capture(cam, directory):
         result = subprocess.run(command, stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL, timeout=45)
         if not temporary.exists():
-        raise ValueError('Frame extraction failed')
+            raise ValueError('Frame extraction failed')
         data = temporary.read_bytes()
         if len(data) < 1000 or len(data) > 5_000_000 or not data.startswith(b'\xff\xd8'):
             raise ValueError('Invalid captured JPEG')
