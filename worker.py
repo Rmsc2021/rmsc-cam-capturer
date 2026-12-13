@@ -1,6 +1,8 @@
 """Public companion snapshots; never expose source URLs or stream tokens."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import hmac
 import html
 import json
 import os
@@ -43,6 +45,8 @@ def load_cameras(path):
         if not re.fullmatch(r'[a-z0-9-]{1,64}', cam['id']) or cam['id'] in ids:
             raise ValueError('Camera IDs must be unique safe slugs')
         ids.add(cam['id'])
+        if not isinstance(cam.get('push', False), bool):
+            raise ValueError('push must be true or false')
         source_kind(cam['source'])
     return cameras
 
@@ -120,7 +124,7 @@ def capture(cam, directory):
         if not temporary.exists():
             raise ValueError('Frame extraction failed')
         data = temporary.read_bytes()
-        if len(data) < 1000 or len(data) > 5_000_000 or not data.startswith(b'\xff\xd8') or not data.endswith(b'\xff\xd9'):
+        if not valid_jpeg(data):
             raise ValueError('Invalid captured JPEG')
         os.replace(temporary, target)
         print(json.dumps({'camera': cam['id'], 'result': 'captured'}), flush=True)
@@ -133,6 +137,28 @@ def capture(cam, directory):
         temporary.unlink(missing_ok=True)
 
 
+MAX_UPLOAD_BYTES = 5_000_000
+
+
+def valid_jpeg(data):
+    return (1000 <= len(data) <= MAX_UPLOAD_BYTES and data.startswith(b'\xff\xd8')
+            and data.endswith(b'\xff\xd9'))
+
+
+def token_ok(header, expected):
+    if not expected or not header or not header.startswith('Bearer '):
+        return False
+    return hmac.compare_digest(hashlib.sha256(header[7:].encode()).digest(),
+                               hashlib.sha256(expected.encode()).digest())
+
+
+def save_upload(cam_id, data, directory):
+    target = directory / (cam_id + '.jpg')
+    temporary = directory / (cam_id + '.upload.partial.jpg')
+    temporary.write_bytes(data)
+    os.replace(temporary, target)
+
+
 def fresh_snapshot(path, max_age, now=None):
     try:
         age = (time.time() if now is None else now) - path.stat().st_mtime
@@ -143,8 +169,9 @@ def fresh_snapshot(path, max_age, now=None):
         return None
 
 
-def make_handler(cameras, directory, max_age):
+def make_handler(cameras, directory, max_age, upload_token=None):
     allowed = {cam['id'] for cam in cameras}
+    pushed = {cam['id'] for cam in cameras if cam.get('push')}
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_args):
@@ -155,6 +182,34 @@ def make_handler(cameras, directory, max_age):
 
         def do_HEAD(self):
             self.respond(True)
+
+        def do_POST(self):
+            route = urllib.parse.urlparse(self.path).path
+            cam_id = route[len('/upload/'):] if route.startswith('/upload/') else None
+            if cam_id not in pushed:
+                return self.reply(404, b'{"error":"not found"}')
+            if not token_ok(self.headers.get('Authorization'), upload_token):
+                return self.reply(401, b'{"error":"unauthorized"}')
+            try:
+                length = int(self.headers.get('Content-Length', '0'))
+            except ValueError:
+                length = 0
+            if length < 1000 or length > MAX_UPLOAD_BYTES:
+                return self.reply(413, b'{"error":"bad size"}')
+            data = self.rfile.read(length)
+            if not valid_jpeg(data):
+                return self.reply(400, b'{"error":"not a jpeg"}')
+            save_upload(cam_id, data, directory)
+            print(json.dumps({'camera': cam_id, 'result': 'uploaded'}), flush=True)
+            self.reply(200, b'{"status":"stored"}')
+
+        def reply(self, status, body):
+            self.send_response(status)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
 
         def respond(self, head):
             route = urllib.parse.urlparse(self.path).path
@@ -186,6 +241,10 @@ def make_handler(cameras, directory, max_age):
 
 
 def capture_round(cameras, directory):
+    # Pushed cameras (YouTube) are captured by the home computer, not here.
+    cameras = [cam for cam in cameras if not cam.get('push')]
+    if not cameras:
+        return True
     # Bound concurrent decoders; one offline stream cannot block every other camera.
     with ThreadPoolExecutor(max_workers=3) as pool:
         results = list(pool.map(lambda cam: False if STOP.is_set() else capture(cam, directory), cameras))
@@ -213,7 +272,8 @@ def main():
     if args.once:
         raise SystemExit(0 if capture_round(cameras, directory) else 1)
     server = ThreadingHTTPServer(('0.0.0.0', int(os.environ.get('PORT', '8080'))),
-                                make_handler(cameras, directory, max_age))
+                                make_handler(cameras, directory, max_age,
+                                             os.environ.get('UPLOAD_TOKEN') or None))
     thread = threading.Thread(target=run_loop, args=(cameras, directory, interval), daemon=True)
     thread.start()
 

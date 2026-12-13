@@ -182,5 +182,52 @@ class ExpandedWorkerTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 worker.source_kind(url)
 
+class UploadTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        cams = [{'id': 'yt', 'source': 'https://www.youtube.com/watch?v=abcdefghijk', 'push': True},
+                {'id': 'ac', 'source': 'https://v.angelcam.com/iframe?v=x'}]
+        self.server = ThreadingHTTPServer(('127.0.0.1', 0), worker.make_handler(cams, self.dir, 1200, 'secret'))
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.base = 'http://127.0.0.1:%d' % self.server.server_port
+        self.jpeg = b'\xff\xd8' + b'0' * 2000 + b'\xff\xd9'
+
+    def tearDown(self):
+        self.server.shutdown(); self.server.server_close(); self.tmp.cleanup()
+
+    def post(self, cam, body, token='secret'):
+        req = urllib.request.Request(self.base + '/upload/' + cam, data=body, method='POST',
+                                     headers={'Authorization': 'Bearer ' + token} if token else {})
+        try:
+            return urllib.request.urlopen(req).status
+        except urllib.error.HTTPError as e:
+            return e.code
+
+    def test_valid_upload_is_served(self):
+        self.assertEqual(self.post('yt', self.jpeg), 200)
+        self.assertEqual(urllib.request.urlopen(self.base + '/yt.jpg').read(), self.jpeg)
+
+    def test_wrong_or_missing_token_rejected(self):
+        self.assertEqual(self.post('yt', self.jpeg, 'nope'), 401)
+        self.assertEqual(self.post('yt', self.jpeg, None), 401)
+        self.assertFalse((self.dir / 'yt.jpg').exists())
+
+    def test_non_push_camera_cannot_be_overwritten(self):
+        self.assertEqual(self.post('ac', self.jpeg), 404)
+
+    def test_non_jpeg_rejected(self):
+        self.assertEqual(self.post('yt', b'x' * 2000), 400)
+
+    def test_disabled_without_token(self):
+        handler = worker.make_handler([{'id': 'yt', 'source': 'https://www.youtube.com/watch?v=abcdefghijk', 'push': True}], self.dir, 1200, None)
+        self.assertFalse(worker.token_ok('Bearer ', None))
+
+    def test_capture_round_skips_pushed(self):
+        with patch('worker.capture') as cap:
+            worker.capture_round([{'id': 'yt', 'source': 'x', 'push': True}], self.dir)
+            cap.assert_not_called()
+
+
 if __name__ == '__main__':
     unittest.main()

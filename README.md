@@ -101,3 +101,24 @@ References:
 - https://github.com/yt-dlp/yt-dlp/blob/master/README.md
 - https://docs.railway.com/builds/dockerfiles
 - https://docs.railway.com/deployments/healthchecks
+
+## Home computer uploads (YouTube cameras)
+
+YouTube blocks cloud servers, so cameras marked `"push": true` in `cameras.json`
+are **not** captured by Railway. Instead, a home computer uploads their pictures.
+
+1. In Railway → your service → **Variables**, add `UPLOAD_TOKEN` set to a long
+   random password (for example, 40 random letters and numbers). Keep it private;
+   the home script will use the same value.
+2. Uploads go to `POST https://<your-railway-domain>/upload/<camera-id>` with the
+   header `Authorization: Bearer <UPLOAD_TOKEN>` and the JPEG as the body.
+3. Only cameras marked `"push": true` accept uploads; Angelcam and WetMet cameras
+   can never be overwritten. Without `UPLOAD_TOKEN` set, every upload is refused.
+4. Uploaded pictures are served at `/<camera-id>.jpg` and show as fresh in
+   `/status` for `MAX_SNAPSHOT_AGE_SECONDS`, like captured ones.
+
+Test from a terminal (replace the values):
+
+    curl -X POST -H "Authorization: Bearer YOUR_TOKEN" \
+      --data-binary @frame.jpg \
+      https://<your-railway-domain>/upload/steamboat-mid-mountain
