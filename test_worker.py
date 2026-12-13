@@ -171,7 +171,7 @@ class ExpandedWorkerTests(unittest.TestCase):
     def test_config_includes_originals_and_all_rockies_candidates(self):
         cameras = worker.load_cameras(Path(__file__).with_name('cameras.json'))
         ids = {cam['id'] for cam in cameras}
-        self.assertEqual(len(cameras), 22)
+        self.assertEqual(len(cameras), 34)
         self.assertTrue({'coldfear', 'cooke-city-1', 'cooke-city-2', 'krem2-silver-mountain',
                          'steamboat-champagne', 'big-sky-headwaters', 'schweitzer-rowdy-grouse',
                          'west-yellowstone', 'mccall-parking-lot', 'mountain-top-resort'}.issubset(ids))
@@ -227,6 +227,24 @@ class UploadTests(unittest.TestCase):
         with patch('worker.capture') as cap:
             worker.capture_round([{'id': 'yt', 'source': 'x', 'push': True}], self.dir)
             cap.assert_not_called()
+
+
+class RegionalConfigTests(unittest.TestCase):
+    def test_combined_list_preserves_rockies_and_adds_twelve(self):
+        cams = worker.load_cameras(Path(__file__).with_name('cameras.json'))
+        self.assertEqual(len(cams), 34)
+        self.assertEqual(sum(bool(c.get('push')) for c in cams), 30)
+        self.assertEqual(next(c['source'] for c in cams if c['id']=='mountain-top-resort'),
+                         'https://www.youtube.com/watch?v=UjljNlk4JSo')
+
+    def test_configuration_limit_stays_bounded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'cameras.json'
+            cams = [dict(id='cam-'+str(i),source='https://www.youtube.com/watch?v=abcdefghijk',push=True) for i in range(101)]
+            path.write_text(json.dumps(cams[:100]))
+            self.assertEqual(len(worker.load_cameras(path)),100)
+            path.write_text(json.dumps(cams))
+            with self.assertRaises(ValueError): worker.load_cameras(path)
 
 
 if __name__ == '__main__':

@@ -38,8 +38,8 @@ def source_kind(source):
 
 def load_cameras(path):
     cameras = json.loads(Path(path).read_text())
-    if not isinstance(cameras, list) or not cameras or len(cameras) > 25:
-        raise ValueError('Configure between 1 and 25 cameras')
+    if not isinstance(cameras, list) or not cameras or len(cameras) > 100:
+        raise ValueError('Configure between 1 and 100 cameras')
     ids = set()
     for cam in cameras:
         if not re.fullmatch(r'[a-z0-9-]{1,64}', cam['id']) or cam['id'] in ids:

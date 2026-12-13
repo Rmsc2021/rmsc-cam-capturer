@@ -6,12 +6,12 @@
   },
   {
     "id": "cooke-city-1",
-    "name": "Cooke City Exxon — Cam 1",
+    "name": "Cooke City Exxon \u2014 Cam 1",
     "source": "https://v.angelcam.com/iframe?v=16lb8vb4l4&token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJkb21haW4iOiJ3d3cucm1zYy5yb2NrcyIsImNhbWVyYV9pZCI6MTIxNTk2LCJleHAiOjE3Nzg0Mjc3ODF9.GIBTOCKqxgUEp8Fg387Id_swIEdeeg_xKt1JM9h9aFY"
   },
   {
     "id": "cooke-city-2",
-    "name": "Cooke City Exxon — Cam 2",
+    "name": "Cooke City Exxon \u2014 Cam 2",
     "source": "https://v.angelcam.com/iframe?v=n8l9xbenl0&token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJkb21haW4iOiJ3d3cucm1zYy5yb2NrcyIsImNhbWVyYV9pZCI6MTIxNTk1LCJleHAiOjE3Nzg0Mjc3ODF9.Lu4lFiFiF7LzUI-RmkhEWDTKFcXlEusbZXB4PusgEhg"
   },
   {
@@ -90,7 +90,7 @@
   },
   {
     "id": "mountain-top-resort",
-    "source": "https://www.youtube.com/live/oBbekyFbAjI",
+    "source": "https://www.youtube.com/watch?v=UjljNlk4JSo",
     "push": true
   },
   {
@@ -106,6 +106,78 @@
   {
     "id": "sturgis-rally",
     "source": "https://www.youtube.com/watch?v=cgVa9YKuOlQ",
+    "push": true
+  },
+  {
+    "id": "mt-baker-weather-cam",
+    "name": "Mt. Baker Weather Cam",
+    "source": "https://www.youtube.com/watch?v=Nb-41fNUeJE",
+    "push": true
+  },
+  {
+    "id": "mt-bachelor-pine-marten",
+    "name": "Mt Bachelor Pine Marten",
+    "source": "https://www.youtube.com/watch?v=lyN2JG7zowo",
+    "push": true
+  },
+  {
+    "id": "mt-bachelor-snow-stake",
+    "name": "Mt Bachelor Snow Stake",
+    "source": "https://www.youtube.com/watch?v=ORlXPRywWd4",
+    "push": true
+  },
+  {
+    "id": "bear-valley-base",
+    "name": "Bear Valley Base",
+    "source": "https://www.youtube.com/watch?v=gB2fWpBXbBw",
+    "push": true
+  },
+  {
+    "id": "bear-valley-summit",
+    "name": "Bear Valley Summit",
+    "source": "https://www.youtube.com/watch?v=IjopOQByGiY",
+    "push": true
+  },
+  {
+    "id": "desolation-hotel-hope-valley",
+    "name": "Desolation Hotel Hope Valley",
+    "source": "https://www.youtube.com/watch?v=2t1yIWaKp5Y",
+    "push": true
+  },
+  {
+    "id": "dodge-ridge-summit",
+    "name": "Dodge Ridge Summit",
+    "source": "https://www.youtube.com/watch?v=RjXOWYVMqA0",
+    "push": true
+  },
+  {
+    "id": "dodge-ridge-mid",
+    "name": "Dodge Ridge Mid-Mountain",
+    "source": "https://www.youtube.com/watch?v=DMVtrxOK-JM",
+    "push": true
+  },
+  {
+    "id": "dodge-ridge-base",
+    "name": "Dodge Ridge Base",
+    "source": "https://www.youtube.com/watch?v=cuMEPeePwjY",
+    "push": true
+  },
+  {
+    "id": "china-peak-summit",
+    "name": "China Peak Summit",
+    "source": "https://www.youtube.com/watch?v=QDGBc2xzH1w",
+    "push": true
+  },
+  {
+    "id": "china-peak-mid",
+    "name": "China Peak Mid-Mountain",
+    "source": "https://www.youtube.com/watch?v=Tu2d8gii-tE",
+    "push": true
+  },
+  {
+    "id": "china-peak-base",
+    "name": "China Peak Base",
+    "source": "https://www.youtube.com/watch?v=4TEUOC7sCLM",
     "push": true
   }
 ]
