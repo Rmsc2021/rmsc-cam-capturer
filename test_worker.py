@@ -82,5 +82,105 @@ class WorkerTests(unittest.TestCase):
                 worker.load_cameras(path)
 
 
+class ExpandedWorkerTests(unittest.TestCase):
+    def response(self, url, content):
+        response = MagicMock()
+        response.url = url
+        response.read.return_value = content
+        response.__enter__.return_value = response
+        return response
+
+    def test_wetmet_expiring_stream_is_resolved_fresh_each_time(self):
+        source = 'https://api.wetmet.net/widgets/stream/frame.php?ruc=162-04-01'
+        responses = [self.response(source, b'"https://wmso-us-ea1.wetmet.net/live/162-04-01/playlist.m3u8?token=first&amp;x=1"'),
+                     self.response(source, b'"https://wmso-us-ea1.wetmet.net/live/162-04-01/playlist.m3u8?token=second"')]
+        with patch('urllib.request.urlopen', side_effect=responses):
+            self.assertTrue(worker.resolve_stream(source).endswith('?token=first&x=1'))
+            self.assertTrue(worker.resolve_stream(source).endswith('?token=second'))
+
+    def test_wetmet_cannot_resolve_an_angelcam_or_private_host(self):
+        source = 'https://api.wetmet.net/widgets/stream/frame.php?ruc=162-04-01'
+        for stream in ['https://example.com/a.m3u8', 'https://localhost/a.m3u8', 'http://wmso.wetmet.net/a.m3u8']:
+            with patch('urllib.request.urlopen', return_value=self.response(source, ('"'+stream+'"').encode())):
+                with self.assertRaises(ValueError):
+                    worker.resolve_stream(source)
+
+    def test_public_live_youtube_stream_resolves_without_cookies(self):
+        result = MagicMock(returncode=0, stdout=json.dumps({'live_status': 'is_live',
+                   'url': 'https://rr1.googlevideo.com/videoplayback?public=1'}).encode())
+        with patch('subprocess.run', return_value=result) as run:
+            self.assertEqual(worker.resolve_stream('https://www.youtube.com/watch?v=Vz_BJ5NJOM0'),
+                             'https://rr1.googlevideo.com/videoplayback?public=1')
+        args = run.call_args.args[0]
+        self.assertIn('--ignore-config', args)
+        self.assertNotIn('--cookies', args)
+        self.assertNotIn('--cookies-from-browser', args)
+
+    def test_youtube_channel_embed_uses_current_live_channel(self):
+        result = MagicMock(returncode=0, stdout=json.dumps({'live_status': 'is_live',
+                    'url': 'https://rr1.googlevideo.com/videoplayback'}).encode())
+        with patch('subprocess.run', return_value=result) as run:
+            worker.resolve_stream('https://www.youtube.com/embed/live_stream?channel=UC123')
+        self.assertEqual(run.call_args.args[0][-1], 'https://www.youtube.com/channel/UC123/live')
+
+    def test_youtube_recordings_upcoming_and_foreign_hosts_are_rejected(self):
+        for info in [{'live_status': 'was_live', 'url': 'https://rr1.googlevideo.com/video'},
+                     {'live_status': 'is_upcoming', 'url': 'https://rr1.googlevideo.com/video'},
+                     {'live_status': 'is_live', 'url': 'https://example.com/video'}]:
+            result = MagicMock(returncode=0, stdout=json.dumps(info).encode())
+            with patch('subprocess.run', return_value=result):
+                with self.assertRaises(ValueError):
+                    worker.resolve_stream('https://www.youtube.com/watch?v=Vz_BJ5NJOM0')
+
+    def test_youtube_access_failure_does_not_archive_old_recording(self):
+        with patch('subprocess.run', return_value=MagicMock(returncode=1, stdout=b'')):
+            with self.assertRaises(ValueError):
+                worker.resolve_stream('https://www.youtube.com/watch?v=Vz_BJ5NJOM0')
+
+    def test_nonzero_ffmpeg_exit_accepts_valid_new_jpeg(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            jpeg = b'\xff\xd8' + b'x' * 1500 + b'\xff\xd9'
+            def extract(*args, **kwargs):
+                (directory / 'cam.partial.jpg').write_bytes(jpeg)
+                return MagicMock(returncode=69)
+            with patch('worker.resolve_stream', return_value='https://e1.angelcam.com/a.m3u8'), patch('subprocess.run', side_effect=extract):
+                self.assertTrue(worker.capture({'id': 'cam', 'source': 'unused'}, directory))
+            self.assertEqual((directory / 'cam.jpg').read_bytes(), jpeg)
+            self.assertFalse((directory / 'cam.partial.jpg').exists())
+
+    def test_old_partial_file_cannot_be_promoted_after_failed_extraction(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            (directory / 'cam.partial.jpg').write_bytes(b'\xff\xd8' + b'x'*1500 + b'\xff\xd9')
+            with patch('worker.resolve_stream', return_value='https://e1.angelcam.com/a.m3u8'), patch('subprocess.run', return_value=MagicMock(returncode=1)):
+                self.assertFalse(worker.capture({'id': 'cam', 'source': 'unused'}, directory))
+            self.assertFalse((directory / 'cam.jpg').exists())
+
+    def test_truncated_capture_preserves_last_success(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            (directory / 'cam.jpg').write_bytes(b'last success')
+            def extract(*args, **kwargs):
+                (directory / 'cam.partial.jpg').write_bytes(b'\xff\xd8' + b'x'*1500)
+                return MagicMock(returncode=0)
+            with patch('worker.resolve_stream', return_value='https://e1.angelcam.com/a.m3u8'), patch('subprocess.run', side_effect=extract):
+                self.assertFalse(worker.capture({'id': 'cam', 'source': 'unused'}, directory))
+            self.assertEqual((directory / 'cam.jpg').read_bytes(), b'last success')
+
+    def test_config_includes_originals_and_all_rockies_candidates(self):
+        cameras = worker.load_cameras(Path(__file__).with_name('cameras.json'))
+        ids = {cam['id'] for cam in cameras}
+        self.assertEqual(len(cameras), 22)
+        self.assertTrue({'coldfear', 'cooke-city-1', 'cooke-city-2', 'krem2-silver-mountain',
+                         'steamboat-champagne', 'big-sky-headwaters', 'schweitzer-rowdy-grouse',
+                         'west-yellowstone', 'mccall-parking-lot', 'mountain-top-resort'}.issubset(ids))
+
+    def test_unknown_source_and_credentials_are_rejected(self):
+        for url in ['https://localhost/cam', 'https://private.example/cam',
+                    'https://user:password@v.angelcam.com/iframe?v=a']:
+            with self.assertRaises(ValueError):
+                worker.source_kind(url)
+
 if __name__ == '__main__':
     unittest.main()

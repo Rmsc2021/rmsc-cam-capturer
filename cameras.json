@@ -6,12 +6,88 @@
   },
   {
     "id": "cooke-city-1",
-    "name": "Cooke City Exxon \u2014 Cam 1",
+    "name": "Cooke City Exxon — Cam 1",
     "source": "https://v.angelcam.com/iframe?v=16lb8vb4l4&token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJkb21haW4iOiJ3d3cucm1zYy5yb2NrcyIsImNhbWVyYV9pZCI6MTIxNTk2LCJleHAiOjE3Nzg0Mjc3ODF9.GIBTOCKqxgUEp8Fg387Id_swIEdeeg_xKt1JM9h9aFY"
   },
   {
     "id": "cooke-city-2",
-    "name": "Cooke City Exxon \u2014 Cam 2",
+    "name": "Cooke City Exxon — Cam 2",
     "source": "https://v.angelcam.com/iframe?v=n8l9xbenl0&token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJkb21haW4iOiJ3d3cucm1zYy5yb2NrcyIsImNhbWVyYV9pZCI6MTIxNTk1LCJleHAiOjE3Nzg0Mjc3ODF9.Lu4lFiFiF7LzUI-RmkhEWDTKFcXlEusbZXB4PusgEhg"
+  },
+  {
+    "id": "krem2-silver-mountain",
+    "source": "https://api.wetmet.net/widgets/stream/frame.php?ruc=162-04-01&width=100%&height=100%"
+  },
+  {
+    "id": "cooke-sinclair",
+    "source": "https://www.youtube.com/watch?v=hzcsPl8MtXU"
+  },
+  {
+    "id": "big-sky-everetts",
+    "source": "https://www.youtube.com/watch?v=dMr-Jt_K3Cc"
+  },
+  {
+    "id": "big-sky-headwaters",
+    "source": "https://www.youtube.com/watch?v=TsG0Utw13bs"
+  },
+  {
+    "id": "big-sky-andesite",
+    "source": "https://www.youtube.com/watch?v=usL8La5W0Fw"
+  },
+  {
+    "id": "west-yellowstone",
+    "source": "https://www.youtube.com/embed/live_stream?channel=UC9vjLpH4MYgIUTyQT6SnSQQ"
+  },
+  {
+    "id": "mccall-cam-2",
+    "source": "https://www.youtube.com/watch?v=l1kQS8CfLc0"
+  },
+  {
+    "id": "mccall-parking-lot",
+    "source": "https://www.youtube.com/embed/live_stream?channel=UCdRjeJjZ-qkTiefx4JEndfQ"
+  },
+  {
+    "id": "schweitzer-rowdy-grouse",
+    "source": "https://www.youtube.com/watch?v=Y3LI7eFJ6wo"
+  },
+  {
+    "id": "schweitzer-lakeview",
+    "source": "https://www.youtube.com/watch?v=7vfVVc9AhcQ"
+  },
+  {
+    "id": "togwotee-cam-5",
+    "source": "https://www.youtube.com/watch?v=DyvzXyJ_fVg"
+  },
+  {
+    "id": "lava-mountain",
+    "source": "https://www.youtube.com/watch?v=i5aqpgo31AE"
+  },
+  {
+    "id": "steamboat-champagne",
+    "source": "https://www.youtube.com/watch?v=Vz_BJ5NJOM0"
+  },
+  {
+    "id": "steamboat-mid-mountain",
+    "source": "https://www.youtube.com/watch?v=lKc9xwndUK4"
+  },
+  {
+    "id": "winter-park-snow-stake",
+    "source": "https://www.youtube.com/watch?v=yj-5Q1vBMaA"
+  },
+  {
+    "id": "mountain-top-resort",
+    "source": "https://www.youtube.com/live/oBbekyFbAjI"
+  },
+  {
+    "id": "spearfish-weather",
+    "source": "https://www.youtube.com/watch?v=XKWOUivl1Ck"
+  },
+  {
+    "id": "newscenter1-spearfish",
+    "source": "https://www.youtube.com/watch?v=rdyHAntdpVg"
+  },
+  {
+    "id": "sturgis-rally",
+    "source": "https://www.youtube.com/watch?v=cgVa9YKuOlQ"
   }
 ]
