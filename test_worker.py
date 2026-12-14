@@ -171,7 +171,7 @@ class ExpandedWorkerTests(unittest.TestCase):
     def test_config_includes_originals_and_all_rockies_candidates(self):
         cameras = worker.load_cameras(Path(__file__).with_name('cameras.json'))
         ids = {cam['id'] for cam in cameras}
-        self.assertEqual(len(cameras), 42)
+        self.assertEqual(len(cameras), 43)
         self.assertTrue({'coldfear', 'cooke-city-1', 'cooke-city-2', 'krem2-silver-mountain',
                          'steamboat-champagne', 'big-sky-headwaters', 'schweitzer-rowdy-grouse',
                          'west-yellowstone', 'mccall-parking-lot', 'mountain-top-resort'}.issubset(ids))
@@ -232,8 +232,8 @@ class UploadTests(unittest.TestCase):
 class RegionalConfigTests(unittest.TestCase):
     def test_combined_list_preserves_rockies_and_adds_twelve(self):
         cams = worker.load_cameras(Path(__file__).with_name('cameras.json'))
-        self.assertEqual(len(cams), 42)
-        self.assertEqual(sum(bool(c.get('push')) for c in cams), 30)
+        self.assertEqual(len(cams), 43)
+        self.assertEqual(sum(bool(c.get('push')) for c in cams), 31)
         self.assertEqual(next(c['source'] for c in cams if c['id']=='mountain-top-resort'),
                          'https://www.youtube.com/watch?v=UjljNlk4JSo')
 
@@ -277,6 +277,40 @@ class NortheastConfigTests(unittest.TestCase):
         self.assertEqual(cam['source'], 'https://api.wetmet.net/widgets/stream/frame.php?ruc=237-01-01&width=640&height=360')
         self.assertEqual(worker.source_kind(cam['source']), 'wetmet')
         self.assertFalse(cam.get('push', False))
+
+class IslandLakeConfigTests(unittest.TestCase):
+    def test_island_lake_lodge_accepts_mac_push_only(self):
+        cams = worker.load_cameras(Path(__file__).with_name('cameras.json'))
+        cam = next(c for c in cams if c['id'] == 'island-lake-lodge')
+        self.assertEqual(cam['source'], 'https://www.youtube.com/watch?v=Z70zFAoxYhg')
+        self.assertTrue(cam['push'])
+        with patch('worker.capture') as capture:
+            worker.capture_round([cam], Path('/unused'))
+            capture.assert_not_called()
+
+    def test_island_lake_authenticated_upload_is_served(self):
+        cams = worker.load_cameras(Path(__file__).with_name('cameras.json'))
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            server = ThreadingHTTPServer(('127.0.0.1', 0),
+                worker.make_handler(cams, directory, 1200, 'local-test-only'))
+            thread = threading.Thread(target=server.serve_forever)
+            thread.start()
+            base = 'http://127.0.0.1:' + str(server.server_port)
+            jpeg = b'\xff\xd8' + b'local-fixture' * 200 + b'\xff\xd9'
+            try:
+                request = urllib.request.Request(base + '/upload/island-lake-lodge',
+                    data=jpeg, method='POST', headers={'Authorization': 'Bearer local-test-only'})
+                with urllib.request.urlopen(request) as response:
+                    self.assertEqual(response.status, 200)
+                with urllib.request.urlopen(base + '/island-lake-lodge.jpg') as response:
+                    self.assertEqual(response.read(), jpeg)
+                with urllib.request.urlopen(base + '/status') as response:
+                    self.assertTrue(json.load(response)['island-lake-lodge']['fresh'])
+            finally:
+                server.shutdown()
+                thread.join()
+                server.server_close()
 
 if __name__ == '__main__':
     unittest.main()

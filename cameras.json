@@ -215,5 +215,11 @@
     "id": "skytop-lodge",
     "name": "Skytop Lodge \u2014 Canadensis, PA",
     "source": "https://api.wetmet.net/widgets/stream/frame.php?ruc=237-01-01&width=640&height=360"
+  },
+  {
+    "id": "island-lake-lodge",
+    "name": "Island Lake Lodge",
+    "source": "https://www.youtube.com/watch?v=Z70zFAoxYhg",
+    "push": true
   }
 ]
