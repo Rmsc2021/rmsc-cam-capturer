@@ -171,7 +171,7 @@ class ExpandedWorkerTests(unittest.TestCase):
     def test_config_includes_originals_and_all_rockies_candidates(self):
         cameras = worker.load_cameras(Path(__file__).with_name('cameras.json'))
         ids = {cam['id'] for cam in cameras}
-        self.assertEqual(len(cameras), 38)
+        self.assertEqual(len(cameras), 42)
         self.assertTrue({'coldfear', 'cooke-city-1', 'cooke-city-2', 'krem2-silver-mountain',
                          'steamboat-champagne', 'big-sky-headwaters', 'schweitzer-rowdy-grouse',
                          'west-yellowstone', 'mccall-parking-lot', 'mountain-top-resort'}.issubset(ids))
@@ -232,7 +232,7 @@ class UploadTests(unittest.TestCase):
 class RegionalConfigTests(unittest.TestCase):
     def test_combined_list_preserves_rockies_and_adds_twelve(self):
         cams = worker.load_cameras(Path(__file__).with_name('cameras.json'))
-        self.assertEqual(len(cams), 38)
+        self.assertEqual(len(cams), 42)
         self.assertEqual(sum(bool(c.get('push')) for c in cams), 30)
         self.assertEqual(next(c['source'] for c in cams if c['id']=='mountain-top-resort'),
                          'https://www.youtube.com/watch?v=UjljNlk4JSo')
@@ -246,6 +246,37 @@ class RegionalConfigTests(unittest.TestCase):
             path.write_text(json.dumps(cams))
             with self.assertRaises(ValueError): worker.load_cameras(path)
 
+
+
+
+class NortheastConfigTests(unittest.TestCase):
+    def test_milford_pa_is_cloud_captured_wetmet(self):
+        cams = worker.load_cameras(Path(__file__).with_name('cameras.json'))
+        cam = next(c for c in cams if c['id'] == 'milford-pa')
+        self.assertEqual(cam['source'], 'https://api.wetmet.net/widgets/stream/frame.php?ruc=115-21-01&width=640&height=360')
+        self.assertEqual(worker.source_kind(cam['source']), 'wetmet')
+        self.assertFalse(cam.get('push', False))
+
+    def test_bushkill_falls_is_cloud_captured_wetmet(self):
+        cams = worker.load_cameras(Path(__file__).with_name('cameras.json'))
+        cam = next(c for c in cams if c['id'] == 'bushkill-falls')
+        self.assertEqual(cam['source'], 'https://api.wetmet.net/widgets/stream/frame.php?ruc=242-01-01&width=640&height=360')
+        self.assertEqual(worker.source_kind(cam['source']), 'wetmet')
+        self.assertFalse(cam.get('push', False))
+
+    def test_lake_wallenpaupack_is_cloud_captured_wetmet(self):
+        cams = worker.load_cameras(Path(__file__).with_name('cameras.json'))
+        cam = next(c for c in cams if c['id'] == 'lake-wallenpaupack')
+        self.assertEqual(cam['source'], 'https://api.wetmet.net/widgets/stream/frame.php?ruc=115-07-01&width=640&height=360')
+        self.assertEqual(worker.source_kind(cam['source']), 'wetmet')
+        self.assertFalse(cam.get('push', False))
+
+    def test_skytop_lodge_is_cloud_captured_wetmet(self):
+        cams = worker.load_cameras(Path(__file__).with_name('cameras.json'))
+        cam = next(c for c in cams if c['id'] == 'skytop-lodge')
+        self.assertEqual(cam['source'], 'https://api.wetmet.net/widgets/stream/frame.php?ruc=237-01-01&width=640&height=360')
+        self.assertEqual(worker.source_kind(cam['source']), 'wetmet')
+        self.assertFalse(cam.get('push', False))
 
 if __name__ == '__main__':
     unittest.main()

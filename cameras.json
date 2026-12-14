@@ -195,5 +195,25 @@
   {
     "id": "boulder-junction",
     "source": "https://api.wetmet.net/widgets/stream/frame.php?uid=594f3595167d71723d64a49dfe1f47a5"
+  },
+  {
+    "id": "milford-pa",
+    "name": "Milford, PA \u2014 Downtown Live Cam",
+    "source": "https://api.wetmet.net/widgets/stream/frame.php?ruc=115-21-01&width=640&height=360"
+  },
+  {
+    "id": "bushkill-falls",
+    "name": "Bushkill Falls \u2014 Live Cam",
+    "source": "https://api.wetmet.net/widgets/stream/frame.php?ruc=242-01-01&width=640&height=360"
+  },
+  {
+    "id": "lake-wallenpaupack",
+    "name": "Lake Wallenpaupack \u2014 Hawley, PA",
+    "source": "https://api.wetmet.net/widgets/stream/frame.php?ruc=115-07-01&width=640&height=360"
+  },
+  {
+    "id": "skytop-lodge",
+    "name": "Skytop Lodge \u2014 Canadensis, PA",
+    "source": "https://api.wetmet.net/widgets/stream/frame.php?ruc=237-01-01&width=640&height=360"
   }
 ]
